@@ -936,7 +936,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 (function(){
   var v=document.getElementById('vsl-video'), b=document.getElementById('vsl-play');
   if(!v||!b) return;
-  function evento(nome){ try{ window.dataLayer=window.dataLayer||[]; dataLayer.push({event:nome,video:'vsl-drreile'}); }catch(e){} }
+  // dataLayer (GTM) + Google tag (chega ao GA4 ligado à tag) + Clarity:
+  // antes só ia pro dataLayer e nenhuma tag do GTM lia, então nada era medido.
+  function evento(nome){
+    try{ window.dataLayer=window.dataLayer||[]; dataLayer.push({event:nome,video:'vsl-drreile'}); }catch(e){}
+    try{ if(typeof gtag==='function') gtag('event',nome,{video_title:'vsl-drreile'}); }catch(e){}
+    try{ if(typeof clarity==='function') clarity('event',nome); }catch(e){}
+  }
   b.addEventListener('click',function(){
     v.controls=true; b.hidden=true;
     var p=v.play(); if(p&&p.catch) p.catch(function(){ b.hidden=false; });
